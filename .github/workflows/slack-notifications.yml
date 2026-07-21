@@ -16,29 +16,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Determine event type
-        id: event
-        run: |
-          case "${{ github.event_name }}" in
-            issues)
-              echo "type=Issue" >> $GITHUB_OUTPUT
-              ;;
-            pull_request)
-              echo "type=Pull Request" >> $GITHUB_OUTPUT
-              ;;
-            discussion)
-              echo "type=Discussion" >> $GITHUB_OUTPUT
-              ;;
-          esac
-
-      - name: Notify Slack
+      - name: Notify Slack about Issue
+        if: github.event_name == 'issues'
         run: |
           curl -X POST "${{ secrets.SLACK_WEBHOOK_URL }}" \
             -H "Content-Type: application/json" \
             -d '{
-              "type": "${{ steps.event.outputs.type }}",
+              "type": "Issue",
               "repository": "${{ github.repository }}",
-              "title": "${{ github.event.title }}",
+              "title": "${{ github.event.issue.title }}",
               "author": "${{ github.actor }}",
-              "url": "${{ github.event.html_url }}"
+              "url": "${{ github.event.issue.html_url }}"
+            }'
+
+      - name: Notify Slack about Pull Request
+        if: github.event_name == 'pull_request'
+        run: |
+          curl -X POST "${{ secrets.SLACK_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "type": "Pull Request",
+              "repository": "${{ github.repository }}",
+              "title": "${{ github.event.pull_request.title }}",
+              "author": "${{ github.actor }}",
+              "url": "${{ github.event.pull_request.html_url }}"
+            }'
+
+      - name: Notify Slack about Discussion
+        if: github.event_name == 'discussion'
+        run: |
+          curl -X POST "${{ secrets.SLACK_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "type": "Discussion",
+              "repository": "${{ github.repository }}",
+              "title": "${{ github.event.discussion.title }}",
+              "author": "${{ github.actor }}",
+              "url": "${{ github.event.discussion.html_url }}"
             }'
