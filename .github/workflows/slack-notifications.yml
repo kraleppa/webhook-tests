@@ -25,7 +25,6 @@ jobs:
               "type": "Issue",
               "repository": "${{ github.repository }}",
               "title": "${{ github.event.issue.title }}",
-              "author": "${{ github.actor }}",
               "url": "${{ github.event.issue.html_url }}"
             }'
 
@@ -38,7 +37,6 @@ jobs:
               "type": "Pull Request",
               "repository": "${{ github.repository }}",
               "title": "${{ github.event.pull_request.title }}",
-              "author": "${{ github.actor }}",
               "url": "${{ github.event.pull_request.html_url }}"
             }'
 
@@ -51,6 +49,5 @@ jobs:
               "type": "Discussion",
               "repository": "${{ github.repository }}",
               "title": "${{ github.event.discussion.title }}",
-              "author": "${{ github.actor }}",
               "url": "${{ github.event.discussion.html_url }}"
             }'
