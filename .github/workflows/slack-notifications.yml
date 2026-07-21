@@ -1,0 +1,44 @@
+name: Notify Slack
+
+on:
+  issues:
+    types:
+      - opened
+  pull_request:
+    types:
+      - opened
+  discussion:
+    types:
+      - created
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Determine event type
+        id: event
+        run: |
+          case "${{ github.event_name }}" in
+            issues)
+              echo "type=Issue" >> $GITHUB_OUTPUT
+              ;;
+            pull_request)
+              echo "type=Pull Request" >> $GITHUB_OUTPUT
+              ;;
+            discussion)
+              echo "type=Discussion" >> $GITHUB_OUTPUT
+              ;;
+          esac
+
+      - name: Notify Slack
+        run: |
+          curl -X POST "${{ secrets.SLACK_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "type": "${{ steps.event.outputs.type }}",
+              "repository": "${{ github.repository }}",
+              "title": "${{ github.event.title }}",
+              "author": "${{ github.actor }}",
+              "url": "${{ github.event.html_url }}"
+            }'
